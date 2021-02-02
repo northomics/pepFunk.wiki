@@ -1,14 +1,31 @@
-pepFunk allows you to analyze a peptide sample for its functional groups in one of the annotation types supported (KEGG, COG, eggNOG). This short tutorial provides instructions and example code which demonstrates how to format your own data for use in pepFunk.
+_By Isaac Kuk and Caitlin Simopoulos_
 
-A dataset for pepFunk includes the following: a complete list of peptides in a given environment, the annotation terms (whichever type) which correspond to each peptide, and the frequency which a peptide will belong to an annotation term.
+pepFunk allows you to analyze a peptide sample for its functional groups in one of the annotation types supported (KEGG and soon to be COG, eggNOG). This short tutorial provides instructions and example code which demonstrates how to create your own peptide-to-annotation database for use in pepFunk.
+
+A database for pepFunk includes the following: a complete list of peptides in a given environment, the annotation terms (whichever type) which correspond to each peptide, and the frequency which a peptide will belong to an annotation term.
 
 To compile this data, one will require a list of the proteins in the environment of interest,the peptides which correspond to each protein when digested, and the UniRef90 terms which correspond to each protein. This can then be matched to a database of UniRef90 matched with the annotation of choice, which can be found [here](https://www.uniprot.org/downloads) under UniProtKB:ID mapping.
 
-*The example code below will follow a process to create a Peptide-to-eggNOG dataset for pepFunk.*
+*The example code below will follow a process to create a eggNOG-peptide dataset for pepFunk.*
 
-### Extracting relevant terms from UniProtKB using Bash
+### 1. Using Diamond to match your protein database to the UniRef90 database
 
-First, from the UniProtKB file only select the UniRef90 terms which correspond to an eggNOG term. This following process is done with Bash, a Unix shell.
+First, you'll need to match your proteins to the UniRef90 database. Here is an example command and also the command that was used to generate the pepFunk KEGG-peptide database.
+
+```{bash}
+diamond blastp --db uniref90.dmnd -q yourproteindb.fa -o diamondout.m8 –sensitive -e 0.1 –top 5 -f 6 qseqid qlen sseqid slen evalue length mident
+```
+
+### 2. _In silico_ tryptic protein digestion
+
+You will also need to create a file of peptides with their corresponding protein. Feel free to use your own _in silico_ digestion tool. We have a tool available [on the Northomics GitHub](https://github.com/northomics/bin/blob/master/trypsin.py).
+
+**NOTE: These steps can be very slow with large databases. We recommend you split your files and run in parallel if possible.**
+
+### 3. Extracting relevant terms from UniProtKB using Bash
+
+Once you have prepared your matched peptide and protein files, you're ready to start annotating. From the large UniProtKB annotation file only select the UniRef90 terms which correspond to an eggNOG term. This following process is done with Bash, a Unix shell. (_This can be done with any annotation type_.)
+
 ```{bash, results='hide', eval=F, echo=T}
 ## this is to get the UniRef90 and eggNOG annotations of proteins
 pwd #get current directory
@@ -25,7 +42,7 @@ wc -l eggNOGUniRef90.idmapping.dat #count the number of lines in the file
 split -l 1000000 eggNOGUniRef90.idmapping.dat UR2eggNOG #split the dataset into 1M-line files with names UR2eggNOGaa etc.
 ```
 
-### Selecting for useful data using R
+### 4. Selecting for useful data using R
 
 In RStudio, you will need to load the tidyverse package, which contains commands used in the processing of data.
 ``` {r, results='hide', eval=F, echo=T}
@@ -76,4 +93,4 @@ Finally, save your dataset as a .csv file.
 write.csv(count_Pep2eggNOG, file = "MyPepFunkDataset.csv") #prints the dataset as a .csv file
 ```
 
-Your dataset is ready for use in pepFunk!
+Your database is ready for use in pepFunk!
