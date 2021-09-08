@@ -28,11 +28,6 @@ Once you have prepared your matched peptide and protein files, you're ready to s
 
 ```{bash, results='hide', eval=F, echo=T}
 ## this is to get the UniRef90 and eggNOG annotations of proteins
-pwd #get current directory
-cd .. #reset to lowest level
-cd mnt/c/Users #get to Windows files
-cd Username/Downloads #get to desktop
-ls #list files in directory
 grep 'eggNOG\|UniRef90' idmapping.UniprotKB2all.dat > eggNOGUniRef90.idmapping.dat  #get the lines which contain UniRef90 and eggNOG terms
 ```
 
